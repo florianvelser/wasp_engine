@@ -2,6 +2,7 @@
 #include "platform/sdl/SDLPlatform.h"
 #include "core/PixelBuffer.h"
 #include "core/Profiler.h"
+#include "core/FrameLimiter.h"
 
 int main()
 {
@@ -9,6 +10,7 @@ int main()
     const int height = 600;
 
     Profiler profiler;
+    FrameLimiter frameLimiter(144.0);
 
     CPURenderer renderer(profiler);
     SDLPlatform platform;
@@ -25,6 +27,9 @@ int main()
 
     while (!input.quitRequested())
     {
+        frameLimiter.beginFrame();
+        profiler.beginFrame();
+
         profiler.begin("Input");
         input.update();
         profiler.end("Input");
@@ -36,6 +41,9 @@ int main()
         profiler.begin("Present");
         display.present(pixelBuffer);
         profiler.end("Present");
+
+        profiler.endFrame();
+        frameLimiter.endFrame();
 
         profiler.update();
     }

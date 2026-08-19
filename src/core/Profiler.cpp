@@ -6,6 +6,26 @@
 #include <iostream>
 #include <string>
 
+void Profiler::beginFrame()
+{
+    frameStart = Clock::now();
+}
+
+void Profiler::endFrame()
+{
+    const auto now = Clock::now();
+
+    const double frameTimeMs =
+        std::chrono::duration<double, std::milli>(
+            now - frameStart
+        ).count();
+
+    totalFrameTimeMs += frameTimeMs;
+    ++frameMeasurements;
+
+    ++frameCount;
+}
+
 void Profiler::begin(const std::string& phase)
 {
     auto& data = phases[phase];
@@ -18,7 +38,6 @@ void Profiler::end(const std::string& phase)
 {
     const auto iterator = phases.find(phase);
 
-    // Phase wurde nie gestartet
     if (iterator == phases.end())
     {
         return;
@@ -26,7 +45,6 @@ void Profiler::end(const std::string& phase)
 
     auto& data = iterator->second;
 
-    // Phase wurde bereits beendet
     if (!data.running)
     {
         return;
@@ -47,8 +65,6 @@ void Profiler::end(const std::string& phase)
 
 void Profiler::update()
 {
-    ++frameCount;
-
     const auto now = Clock::now();
 
     const double elapsedSeconds =
@@ -56,7 +72,6 @@ void Profiler::update()
             now - lastMeasurementTime
         ).count();
 
-    // Ausgabe ungefähr einmal pro Sekunde
     if (elapsedSeconds < 1.0)
     {
         return;
@@ -64,6 +79,20 @@ void Profiler::update()
 
     const double fps =
         frameCount / elapsedSeconds;
+
+    double uncappedFPS = 0.0;
+
+    if (frameMeasurements > 0)
+    {
+        const double averageFrameTimeMs =
+            totalFrameTimeMs / frameMeasurements;
+
+        if (averageFrameTimeMs > 0.0)
+        {
+            uncappedFPS =
+                1000.0 / averageFrameTimeMs;
+        }
+    }
 
     const double currentMemoryMB =
         getMemoryUsageKB() / 1024.0;
@@ -76,9 +105,25 @@ void Profiler::update()
 
     std::cout << std::fixed << std::setprecision(2);
 
-    std::cout << "FPS:       " << fps << '\n';
-    std::cout << "RAM:       " << currentMemoryMB << " MB\n";
-    std::cout << "Peak RAM:  " << peakMemoryMB << " MB\n";
+    std::cout
+        << "FPS:          "
+        << fps
+        << '\n';
+
+    std::cout
+        << "Uncapped FPS: "
+        << uncappedFPS
+        << '\n';
+
+    std::cout
+        << "RAM:          "
+        << currentMemoryMB
+        << " MB\n";
+
+    std::cout
+        << "Peak RAM:     "
+        << peakMemoryMB
+        << " MB\n";
 
     std::cout << "\nPhases:\n";
 
@@ -87,7 +132,8 @@ void Profiler::update()
         if (data.measurements == 0)
         {
             std::cout
-                << "  " << name
+                << "  "
+                << name
                 << ": no measurements\n";
 
             continue;
@@ -110,8 +156,11 @@ void Profiler::update()
 
     std::cout << "===========================================\n";
 
-    // Messwerte für das nächste Intervall zurücksetzen
     frameCount = 0;
+
+    totalFrameTimeMs = 0.0;
+    frameMeasurements = 0;
+
     lastMeasurementTime = now;
 
     for (auto& [name, data] : phases)

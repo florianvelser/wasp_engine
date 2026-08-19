@@ -75,3 +75,23 @@ Or start the Release version with:
 ## Current Behavior
 
 The application currently opens an 800x600 SDL window and renders a simple green pixel in the center on a black background.
+
+
+## Profiler
+The profiler will log the time the different phases took:
+```
+================ PROFILER ================
+FPS:          143.97
+Uncapped FPS: 2544.97
+RAM:          195.52 MB
+Peak RAM:     195.52 MB
+
+Phases:
+  Circle         :     0.02 ms
+  Present        :     0.26 ms
+  Animation      :     0.00 ms
+  Clear          :     0.08 ms
+  Render         :     0.10 ms
+  Input          :     0.03 ms
+===========================================
+```
