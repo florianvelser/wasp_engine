@@ -22,9 +22,13 @@ public:
     Pixel& getPixel(int x, int y);
     const Pixel& getPixel(int x, int y) const;
 
+    Pixel* data();
+    const Pixel* data() const;
+
+    void clear(const Pixel& color);
+
 private:
     int width;
     int height;
-
     std::vector<Pixel> pixels;
 };

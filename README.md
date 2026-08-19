@@ -41,24 +41,35 @@ This structure allows the renderer and the platform backend to evolve independen
 
 ## Build
 
-The project expects an existing build directory. Build it with:
+The project uses separate build directories for Debug and Release configurations.
 
+
+### Debug
+Configure and build the Debug version with:
 ```bash
-cmake --build build
+cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug
+cmake --build build-debug
 ```
 
-If the build directory has not been configured yet, set it up first with:
+### Release
+Configure and build the Release version with:
 
 ```bash
-cmake -S . -B build
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release
 ```
 
 ## Run
 
-After a successful build, start the application with:
+After a successful build, start the Debug version with:
 
 ```bash
-./build/my_renderer
+./build-debug/my_renderer
+```
+
+Or start the Release version with:
+```bash
+./build-release/my_renderer
 ```
 
 ## Current Behavior

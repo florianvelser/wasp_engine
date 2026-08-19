@@ -11,6 +11,7 @@ add_executable(my_renderer
     src/main.cpp
 
     src/core/PixelBuffer.cpp
+    src/core/Profiler.cpp
 
     src/renderer/CPURenderer.cpp
 
